@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe | لقيت غرض</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reports.css">
+</head>
+
+<body>
+    <header>
+        <span class="logo" dir="ltr">
+            <b class="mark">⌕</b>
+            Find<i>Me</i>
+        </span>
+    </header>
+
+    <section class="wrap">
+        <section class="card form">
+
+            <h1>لقيت غرض</h1>
+            <p class="muted">أدخلي معلومات الغرض الذي عثرتِ عليه.</p>
+
+            <form id="foundReportForm" method="post">
+
+                <input type="hidden" name="kind" value="found">
+
+                <label for="title">اسم الغرض</label>
+                <input type="text" id="title" name="title" required>
+
+                <label for="category">نوع الغرض</label>
+                <select id="category" name="category" required>
+                    <option value="">اختاري نوع الغرض</option>
+                    <option value="قارورة">قارورة</option>
+                    <option value="سماعات">سماعات</option>
+                    <option value="حقيبة">حقيبة</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+
+                <label for="location">المبنى أو الموقع</label>
+                <input type="text" id="location" name="location" required>
+
+                <label for="at">تاريخ ووقت العثور على الغرض</label>
+                <input type="datetime-local" id="at" name="at" required>
+
+                <label for="description">الوصف</label>
+                <textarea id="description" name="description"></textarea>
+
+                <label for="photo">صورة اختيارية</label>
+                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
+<!---->
+                <label for="status">وين الغرض الحين؟</label>
+                <select id="status" name="status" required>
+                    <option value="">اختاري حالة الغرض</option>
+                    <option value="held">مع الطالبة</option>
+                    <option value="security">عند الأمن</option>
+                    <option value="left">آخر مشاهدة</option>
+                </select>
+
+                <label for="current">مكان الغرض الحالي</label>
+                <input type="text" id="current" name="current" required>
+
+                <label for="updated">تاريخ ووقت التحديث</label>
+                <input type="datetime-local" id="updated" name="updated" required>
+
+                <div id="verify" hidden>
+                    <label for="question">سؤال عن علامة مخفية</label>
+                    <input type="text" id="question" name="question" placeholder="مثال: وش لون الغطاء من الداخل؟">
+                </div>
+
+                <button type="submit" class="primary" disabled>
+                    نشر البلاغ
+                </button>
+
+                <p id="msg" role="status"></p>
+
+            </form>
+
+        </section>
+    </section>
+
+
+    <script src="../js/reports.js"></script>
+
+</body>
+
+</html>

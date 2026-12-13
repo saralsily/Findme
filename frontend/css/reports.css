@@ -1,0 +1,70 @@
+.wrap {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.form label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.form input,
+.form select,
+.form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.primary {
+    background-color: #dfe9c9;
+    color: #44303e;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-top: 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.primary:hover {
+    background-color: #cddbb0;
+}
+
+.primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.muted {
+    color: #776570;
+}
+
+#msg {
+    color: #7e395a;
+    margin-top: 15px;
+}
+
+[hidden] {
+    display: none;
+}
