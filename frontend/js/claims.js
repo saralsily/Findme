@@ -6,9 +6,7 @@ class ClaimForm {
 
         this.displayQuestion();
 
-        this.form.addEventListener("submit", (event) => {
-            this.submitClaim(event);
-        });
+        this.form.addEventListener("submit", (event) => { this.submitClaim(event); });
     }
 
     displayQuestion() {
@@ -111,7 +109,7 @@ class ReviewRequests {
 
                 const acceptBtn = document.createElement("button");
                 acceptBtn.textContent = "قبول الطلب";
-                acceptBtn.className = "primary";
+                acceptBtn.className = "button button-green";
 
                 acceptBtn.addEventListener("click", () => {
                     this.openPickupForm(request);
@@ -119,6 +117,7 @@ class ReviewRequests {
 
                 const rejectBtn = document.createElement("button");
                 rejectBtn.textContent = "رفض الطلب";
+                rejectBtn.className = "button button-primary";
 
                 rejectBtn.addEventListener("click", () => {
                     this.rejectRequest(request);
