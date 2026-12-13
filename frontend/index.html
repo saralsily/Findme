@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FindMe | مفقودات الجامعة</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="logo" href="#dashboard" aria-label="FindMe الرئيسية">
+      <span class="logo-mark" aria-hidden="true">⌕</span>
+      <span dir="ltr">Find<span class="logo-accent">Me</span></span>
+    </a>
+
+    <nav id="mainNavigation" aria-label="التنقل الرئيسي" hidden>
+      <a id="dashboardLink" href="#dashboard">الرئيسية</a>
+      <a id="searchLink" href="#search">البحث</a>
+      <a id="reportsLink" href="#reports">بلاغاتي</a>
+      <a id="requestsLink" href="#requests">طلباتي</a>
+    </nav>
+
+    <button id="logoutButton" class="button button-light" type="button" hidden>
+      تسجيل الخروج
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Login -->
+    <section id="loginPage" class="page" hidden>
+      <div class="auth-card">
+        <p class="eyebrow">أهلًا بعودتك</p>
+        <h1 tabindex="-1">تسجيل الدخول</h1>
+        <p class="muted">ادخلي حسابك وتابعي أغراضك وطلباتك.</p>
+
+        <form id="loginForm" action="#" method="post">
+          <div class="form-field">
+            <label for="loginEmail">البريد الإلكتروني</label>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              autocomplete="username"
+              dir="ltr"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="loginPassword">كلمة المرور</label>
+            <input
+              id="loginPassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              dir="ltr"
+              required
+            >
+          </div>
+
+          <p id="loginMessage" class="form-message" role="alert"></p>
+
+          <button class="button button-primary button-full" type="submit">
+            دخول
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          ما عندك حساب؟
+          <a href="#register">إنشاء حساب</a>
+        </p>
+
+        <div class="demo-note">
+          <strong>حساب تجربة الواجهة</strong>
+          <span dir="ltr">sarah@example.com</span>
+          <span dir="ltr">findme123</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register -->
+    <section id="registerPage" class="page" hidden>
+      <div class="auth-card">
+        <p class="eyebrow">خطوة وتكونين معنا</p>
+        <h1 tabindex="-1">إنشاء حساب</h1>
+        <p class="muted">أضيفي بياناتك للبدء في FindMe.</p>
+
+        <form id="registerForm" action="#" method="post">
+          <div class="form-field">
+            <label for="registerName">الاسم</label>
+            <input
+              id="registerName"
+              name="name"
+              type="text"
+              autocomplete="name"
+              maxlength="80"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="registerEmail">البريد الإلكتروني</label>
+            <input
+              id="registerEmail"
+              name="email"
+              type="email"
+              autocomplete="username"
+              dir="ltr"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="registerPassword">كلمة المرور</label>
+            <input
+              id="registerPassword"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              aria-describedby="passwordHint"
+              dir="ltr"
+              required
+            >
+            <small id="passwordHint">٨ أحرف على الأقل.</small>
+          </div>
+
+          <p id="registerMessage" class="form-message" role="alert"></p>
+
+          <button class="button button-primary button-full" type="submit">
+            إنشاء الحساب
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          عندك حساب؟
+          <a href="#login">تسجيل الدخول</a>
+        </p>
+
+        <p class="preview-note">
+          الحساب التجريبي يبقى متاحًا إلى أن تعيدي تحميل الصفحة.
+        </p>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboardPage" class="page" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">مساحتك في FindMe</p>
+          <h1 tabindex="-1">أهلًا، <span id="userName"></span></h1>
+        </div>
+
+        <div class="actions">
+          <a id="lostReportLink" class="button button-primary" href="#">
+            ضيّعت غرض
+          </a>
+
+          <a id="foundReportLink" class="button button-green" href="#">
+            لقيت غرض
+          </a>
+        </div>
+      </div>
+
+      <div class="pinboard">
+        <div class="search-paper">
+          <p class="eyebrow">مفقودات الجامعة</p>
+          <h2>وين غرضي<span>؟</span></h2>
+
+          <form id="dashboardSearchForm" class="search-form" action="#">
+            <label class="visually-hidden" for="dashboardSearchInput">
+              اسم الغرض المفقود
+            </label>
+
+            <input
+              id="dashboardSearchInput"
+              name="query"
+              type="search"
+              placeholder="ابحثي باسم الغرض…"
+              maxlength="100"
+            >
+
+            <button class="button button-primary" type="submit">
+              بحث
+            </button>
+          </form>
+        </div>
+
+        <aside class="board-note">
+          <span class="note-symbol" aria-hidden="true">⌕</span>
+          <h3>كل غرض له صاحبة</h3>
+          <p>ابحثي بالاسم، وراجعي المكان والوقت والتفاصيل.</p>
+        </aside>
+      </div>
+
+      <section class="content-section" aria-labelledby="dashboardMatchesHeading">
+        <div class="section-heading">
+          <h2 id="dashboardMatchesHeading">تطابقات محتملة لبلاغاتك</h2>
+          <a href="#search">عرض البحث</a>
+        </div>
+
+        <div id="dashboardMatches" class="card-list"></div>
+      </section>
+
+      <section class="content-section" aria-labelledby="recentReportsHeading">
+        <div class="section-heading">
+          <h2 id="recentReportsHeading">آخر بلاغاتك</h2>
+          <a href="#reports">كل البلاغات</a>
+        </div>
+
+        <div id="recentReports" class="card-list"></div>
+      </section>
+    </section>
+
+    <!-- Search -->
+    <section id="searchPage" class="page" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">لوحة الموجودات</p>
+          <h1 tabindex="-1">ابحثي عن غرضك</h1>
+          <p class="muted">اكتبي اسم الغرض لعرض البلاغات الموجودة.</p>
+        </div>
+      </div>
+
+      <div class="search-panel">
+        <form id="searchForm" class="search-form" action="#">
+          <label class="visually-hidden" for="searchInput">
+            اسم الغرض
+          </label>
+
+          <input
+            id="searchInput"
+            name="query"
+            type="search"
+            placeholder="مثل سماعات أو قارورة أو حقيبة"
+            maxlength="100"
+          >
+
+          <button class="button button-primary" type="submit">
+            بحث
+          </button>
+        </form>
+      </div>
+
+      <p id="searchSummary" class="muted" role="status"></p>
+      <div id="searchResults" class="card-list"></div>
+    </section>
+
+    <!-- My reports -->
+    <section id="reportsPage" class="page" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">الأغراض التي أبلغتِ عنها</p>
+          <h1 tabindex="-1">بلاغاتي</h1>
+        </div>
+
+        <div class="filter-field">
+          <label for="reportFilter">نوع البلاغ</label>
+
+          <select id="reportFilter">
+            <option value="all">كل البلاغات</option>
+            <option value="lost">مفقود</option>
+            <option value="found">موجود</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="myReports" class="card-list"></div>
+    </section>
+
+    <!-- My requests -->
+    <section id="requestsPage" class="page" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">تابعي طلبات الاستلام</p>
+          <h1 tabindex="-1">طلباتي</h1>
+          <p class="muted">
+            تظهر تفاصيل الاستلام وزر التواصل بعد الموافقة.
+          </p>
+        </div>
+      </div>
+
+      <div id="myRequests" class="card-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>FindMe · مفقودات الجامعة</p>
+  </footer>
+</body>
+</html>
