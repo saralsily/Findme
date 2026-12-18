@@ -70,11 +70,10 @@ const reportSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-reportSchema.pre("save", function (next) {
+reportSchema.pre("save", function () {
   if (!this.reportId) {
     this.reportId = this._id.toString();
   }
-  next();
 });
 
 reportSchema.set("toJSON", {
