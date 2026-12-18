@@ -6,7 +6,9 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/auth");
 const reportRoutes = require("./routes/reports");
-
+const searchRoutes = require("./routes/searchRoutes");
+const matchingRoutes = require("./routes/matchingRoutes");
+const claimRoutes = require("./routes/claimRoutes");
 const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGO_URI =
@@ -21,7 +23,9 @@ app.use(express.static(path.join(__dirname, "..", "frontend")));
 // مسارات الـ API الخاصة بالحسابات والبلاغات
 app.use("/api/auth", authRoutes);
 app.use("/api/reports", reportRoutes);
-
+app.use("/api/search", searchRoutes);
+app.use("/api/matching", matchingRoutes);
+app.use("/api/claims", claimRoutes);
 mongoose
 .connect(MONGO_URI)
 .then(() => {
