@@ -1,11 +1,91 @@
+
 class ItemDetails {
 
-    constructor(item, currentUser) {
-        this.item = item;
-        this.currentUser = currentUser;
+    constructor() {
 
-        this.displayDetails();
+        this.item = null;
+        this.currentUser = null;
+
+        this.token = localStorage.getItem("token");
+
+        const params = new URLSearchParams(window.location.search);
+
+        this.itemId = params.get("id");
+
+        this.msg = document.getElementById("msg");
+
         this.setupEvents();
+        this.loadItem();
+    }
+
+    async loadItem() {
+
+        if (!this.token) {
+
+            this.msg.textContent = "الرجاء تسجيل الدخول أولاً.";
+            return;
+        }
+
+        if (!this.itemId) {
+
+            this.msg.textContent = "لم يتم تحديد الغرض.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "/api/reports/" + encodeURIComponent(this.itemId), {
+
+                method: "GET",
+
+                headers: {
+                    "Authorization": "Bearer " + this.token
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                this.msg.textContent =
+                    data.message || "تعذر جلب تفاصيل الغرض.";
+
+                return;
+            }
+
+            this.item = data.report;
+
+            await this.checkOwner();
+
+            this.displayDetails();
+
+        } catch (error) {
+
+            this.msg.textContent = "حدث خطأ في الاتصال بالسيرفر.";
+        }
+    }
+
+    async checkOwner() {
+
+        const response = await fetch("/api/reports/my", {
+
+            method: "GET",
+
+            headers: {
+                "Authorization": "Bearer " + this.token
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to check ownership");
+        }
+
+        const data = await response.json();
+
+        this.currentUser = data.reports.some(
+            (report) => report._id === this.item._id
+        ) ? this.item.userId : null;
     }
 
     displayDetails() {
@@ -14,7 +94,8 @@ class ItemDetails {
             this.item.title;
 
         document.getElementById("itemKind").textContent =
-            this.item.kind === "found" ? "غرض موجود" : "غرض مفقود";
+            this.item.type === "found"
+                ? "غرض موجود" : "غرض مفقود";
 
         document.getElementById("itemCategory").textContent =
             this.item.category;
@@ -23,14 +104,42 @@ class ItemDetails {
             this.item.location;
 
         document.getElementById("itemAt").textContent =
-            this.item.at;
+            this.formatDate(this.item.eventTime);
 
         document.getElementById("itemDescription").textContent =
-            this.item.description;
+            this.item.description || "لا يوجد وصف";
 
-        if (this.item.kind === "found") {
+        const photo = document.getElementById("itemPhoto");
+
+        if (this.item.image) {
+
+            photo.src = this.item.image;
+            photo.hidden = false;
+
+        } else {
+
+            photo.hidden = true;
+        }
+
+        document.getElementById("updateBtn").hidden = true;
+        document.getElementById("claimBtn").hidden = true;
+        document.getElementById("custodyDetails").hidden = true;
+
+        if (this.item.type === "found") {
+
             this.displayCustody();
         }
+    }
+
+    formatDate(value) {
+
+        if (!value) {
+            return "غير محدد";
+        }
+
+        return new Date(value).toLocaleString("ar-SA", {
+            calendar: "gregory"
+        });
     }
 
     displayCustody() {
@@ -44,125 +153,192 @@ class ItemDetails {
         };
 
         document.getElementById("itemStatus").textContent =
-            statusNames[this.item.status];
+            statusNames[this.item.custody] || "غير محدد";
 
         document.getElementById("itemCurrent").textContent =
-            this.item.current;
+            this.item.currentLocation || "غير محدد";
 
         document.getElementById("itemUpdated").textContent =
-            this.item.updated;
+            this.formatDate(this.item.updatedAt);
 
-        if (this.item.user === this.currentUser) {
+        if (this.item.userId === this.currentUser) {
 
             document.getElementById("updateBtn").hidden = false;
 
-        } else if (this.item.status === "held") {
+        } else if (this.item.custody === "held" &&
+                   this.item.status === "open") {
 
             document.getElementById("claimBtn").hidden = false;
         }
     }
+
     setupEvents() {
+
         document.getElementById("claimBtn")
-    .addEventListener("click", () => {
-        window.location.href = "claim-item.html";
-    });
+            .addEventListener("click", () => {
 
-    document.getElementById("updateBtn")
-        .addEventListener("click", () => {
-            this.openUpdateForm();
-        });
+                window.location.href =
+                    "claim-item.html?id=" +
+                    encodeURIComponent(this.itemId);
+            });
 
-    document.getElementById("cancelBtn")
-        .addEventListener("click", () => {
-            document.getElementById("updateSection").hidden = true;
-        });
+        document.getElementById("updateBtn")
+            .addEventListener("click", () => {
+                this.openUpdateForm();
+            });
 
-    document.getElementById("newStatus")
-        .addEventListener("change", () => {
-            this.toggleQuestion();
-        });
+        document.getElementById("cancelBtn")
+            .addEventListener("click", () => {
 
-    document.getElementById("updateForm")
-        .addEventListener("submit", (event) => {
-            this.updateItem(event);
-        });
-}
+                document.getElementById("updateSection")
+                    .hidden = true;
+            });
 
-openUpdateForm() {
+        document.getElementById("newStatus")
+            .addEventListener("change", () => {
+                this.toggleQuestion();
+            });
 
-    document.getElementById("updateSection").hidden = false;
+        document.getElementById("updateForm")
+            .addEventListener("submit", (event) => {
+                this.updateItem(event);
+            });
+    }
 
-    document.getElementById("newStatus").value =
-        this.item.status;
+    openUpdateForm() {
 
-    document.getElementById("newCurrent").value =
-        this.item.current;
+        document.getElementById("updateSection").hidden = false;
 
-    document.getElementById("newUpdated").value =
-        this.item.updated.replace(" ", "T");
+        document.getElementById("newStatus").value =
+            this.item.custody;
 
-    document.getElementById("newQuestion").value =
-        this.item.question || "";
+        document.getElementById("newCurrent").value =
+            this.item.currentLocation || "";
 
-    this.toggleQuestion();
-}
+        const date = new Date();
 
-toggleQuestion() {
+        date.setMinutes(
+            date.getMinutes() - date.getTimezoneOffset()
+        );
 
-    const status = document.getElementById("newStatus").value;
-    const question = document.getElementById("newQuestion");
+        document.getElementById("newUpdated").value =
+            date.toISOString().slice(0, 16);
 
-    if (status === "held") {
-        document.getElementById("updateVerify").hidden = false;
-        question.required = true;
-    } else {
-        document.getElementById("updateVerify").hidden = true;
+        document.getElementById("newUpdated").readOnly = true;
+
+        document.getElementById("newQuestion").value =
+            this.item.verificationQuestion || "";
+
+        document.getElementById("newQuestion").readOnly = true;
+
+        this.toggleQuestion();
+    }
+
+    toggleQuestion() {
+
+        const status = document.getElementById("newStatus").value;
+
+        const question = document.getElementById("newQuestion");
+
+        if (status === "held") {
+
+            document.getElementById("updateVerify").hidden = false;
+
+        } else {
+
+            document.getElementById("updateVerify").hidden = true;
+        }
+
         question.required = false;
-        question.value = "";
+    }
+
+    async updateItem(event) {
+
+        event.preventDefault();
+
+        if (!this.item ||
+            this.item.userId !== this.currentUser ||
+            this.item.type !== "found") {
+
+            return;
+        }
+
+        const update = {
+
+            custody:
+                document.getElementById("newStatus").value,
+
+            currentLocation:
+                document.getElementById("newCurrent").value.trim()
+        };
+
+        if (update.currentLocation === "") {
+
+            this.msg.textContent = "الرجاء إدخال الموقع الحالي.";
+            return;
+        }
+
+        if (update.custody === "held" &&
+            !this.item.verificationQuestion) {
+
+            this.msg.textContent =
+                "لا يمكن اختيار هذه الحالة قبل إضافة سؤال تحقق.";
+
+            return;
+        }
+
+        const submitButton =
+            event.target.querySelector("button[type='submit']");
+
+        submitButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/reports/" +
+                encodeURIComponent(this.itemId) +
+                "/status", {
+
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + this.token
+                },
+
+                body: JSON.stringify(update)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+
+                this.item = data.report;
+
+                this.displayDetails();
+
+                document.getElementById("updateSection")
+                    .hidden = true;
+
+                this.msg.textContent =
+                    "تم تحديث موقع الغرض بنجاح.";
+
+            } else {
+
+                this.msg.textContent =
+                    data.message || "تعذر تحديث الغرض.";
+            }
+
+        } catch (error) {
+
+            this.msg.textContent =
+                "حدث خطأ في الاتصال بالسيرفر.";
+
+        } finally {
+
+            submitButton.disabled = false;
+        }
     }
 }
 
-updateItem(event) {
-
-    event.preventDefault();
-
-    if (this.item.user !== this.currentUser ||
-        this.item.kind !== "found") {
-        return;
-    }
-
-    this.item.status =
-        document.getElementById("newStatus").value;
-
-    this.item.current =
-        document.getElementById("newCurrent").value;
-
-    this.item.updated =
-        document.getElementById("newUpdated").value;
-
-    this.item.question =
-        document.getElementById("newQuestion").value;
-
-    this.displayDetails();
-
-    document.getElementById("updateSection").hidden = true;
-
-    document.getElementById("msg").textContent =
-        "تم تحديث بيانات الغرض تجريبيًا.";
-}
-}
-
-// Temporary mock data
-new ItemDetails({
-    id: 1,
-    user: "student1",
-    kind: "found",
-    title: "سماعات بيضاء",
-    category: "سماعات",
-    location: "المكتبة",
-    at: "2026-12-10 09:00",
-    description: "سماعات داخل علبة بيضاء",
-    status: "held",
-    current: "كلية الحاسب",
-    updated: "2026-12-10 10:00"
-}, "student1");
+new ItemDetails();
