@@ -195,8 +195,8 @@ class FindMeApp {
     ];
 
     this.bindEvents();
-    this.connectFrontendLinks();
-    this.showCurrentPage();
+this.connectFrontendLinks();
+this.restoreSession();
   }
 
   bindEvents() {
@@ -250,75 +250,134 @@ class FindMeApp {
     );
   }
 
-  login(event) {
-    event.preventDefault();
 
-    var emailInput = document.getElementById("loginEmail");
-    var passwordInput = document.getElementById("loginPassword");
-    var message = document.getElementById("loginMessage");
+  async restoreSession() {
+  var token = sessionStorage.getItem("findmeToken");
 
-    var email = emailInput.value.trim().toLowerCase();
-    var password = passwordInput.value;
-
-    message.textContent = "";
-
-    for (var i = 0; i < this.accounts.length; i++) {
-      var account = this.accounts[i];
-
-      if (account.email === email && account.password === password) {
-        passwordInput.value = "";
-        this.startSession(account);
-        return;
-      }
-    }
-
-    message.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (!token) {
+    this.showCurrentPage();
+    return;
   }
 
-  register(event) {
-    event.preventDefault();
-
-    var nameInput = document.getElementById("registerName");
-    var emailInput = document.getElementById("registerEmail");
-    var passwordInput = document.getElementById("registerPassword");
-    var message = document.getElementById("registerMessage");
-
-    var name = nameInput.value.trim();
-    var email = emailInput.value.trim().toLowerCase();
-    var password = passwordInput.value;
-
-    message.textContent = "";
-
-    if (name.length === 0) {
-      message.textContent = "أدخلي اسمك.";
-      nameInput.focus();
-      return;
-    }
-
-    if (password.length < 8) {
-      message.textContent = "كلمة المرور يجب أن تحتوي على ٨ أحرف على الأقل.";
-      return;
-    }
-
-    for (var i = 0; i < this.accounts.length; i++) {
-      if (this.accounts[i].email === email) {
-        message.textContent = "هذا البريد مستخدم في حساب آخر.";
-        return;
+  try {
+    var response = await fetch("/api/auth/me", {
+      headers: {
+        "Authorization": "Bearer " + token
       }
+    });
+
+    if (!response.ok) {
+      sessionStorage.removeItem("findmeToken");
+      this.showCurrentPage();
+      return;
     }
 
-    var account = {
-      id: "user-" + (this.accounts.length + 10),
-      name: name,
-      email: email,
-      password: password
-    };
+    var data = await response.json();
 
-    this.accounts.push(account);
+    this.currentUser = data.user;
+    this.renderAll();
+    this.showCurrentPage();
+
+  } catch (error) {
+    this.showCurrentPage();
+  }
+}
+  async login(event) {
+  event.preventDefault();
+
+  var emailInput = document.getElementById("loginEmail");
+  var passwordInput = document.getElementById("loginPassword");
+  var message = document.getElementById("loginMessage");
+
+  var email = emailInput.value.trim().toLowerCase();
+  var password = passwordInput.value;
+
+  message.textContent = "";
+
+  try {
+    var response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: email,
+        password: password
+      })
+    });
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.message;
+      return;
+    }
+
+    sessionStorage.setItem("findmeToken", data.token);
+
+    passwordInput.value = "";
+    this.startSession(data.user);
+
+  } catch (error) {
+    message.textContent = "تعذر الاتصال بالخادم.";
+  }
+}
+
+  async register(event) {
+  event.preventDefault();
+
+  var nameInput = document.getElementById("registerName");
+  var emailInput = document.getElementById("registerEmail");
+  var passwordInput = document.getElementById("registerPassword");
+  var message = document.getElementById("registerMessage");
+
+  var name = nameInput.value.trim();
+  var email = emailInput.value.trim().toLowerCase();
+  var password = passwordInput.value;
+
+  message.textContent = "";
+
+  if (name.length === 0) {
+    message.textContent = "أدخلي اسمك.";
+    nameInput.focus();
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل.";
+    return;
+  }
+
+  try {
+    var response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        password: password
+      })
+    });
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.message;
+      return;
+    }
+
+    sessionStorage.setItem("findmeToken", data.token);
+
     document.getElementById("registerForm").reset();
 
-    this.startSession(account);
+    this.startSession(data.user);
+
+  } catch (error) {
+    message.textContent = "تعذر الاتصال بالخادم.";
   }
+}
 
   startSession(account) {
     this.currentUser = {
@@ -339,6 +398,7 @@ class FindMeApp {
   }
 
   logout() {
+    sessionStorage.removeItem("findmeToken");
     this.currentUser = null;
     this.searchQuery = "";
 
