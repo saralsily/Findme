@@ -7,6 +7,7 @@
   <title>FindMe | مفقودات الجامعة</title>
 
   <link rel="stylesheet" href="styles.css">
+  <script src="js/api.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 
@@ -24,6 +25,7 @@
       <a id="requestsLink" href="#requests">طلباتي</a>
     </nav>
 
+    <button id="refreshData" class="button button-light" type="button" hidden>تحديث البيانات</button>
     <button id="logoutButton" class="button button-light" type="button" hidden>
       تسجيل الخروج
     </button>
@@ -73,12 +75,6 @@
           ما عندك حساب؟
           <a href="#register">إنشاء حساب</a>
         </p>
-
-        <div class="demo-note">
-          <strong>حساب تجربة الواجهة</strong>
-          <span dir="ltr">sarah@example.com</span>
-          <span dir="ltr">findme123</span>
-        </div>
       </div>
     </section>
 
@@ -139,10 +135,6 @@
         <p class="auth-switch">
           عندك حساب؟
           <a href="#login">تسجيل الدخول</a>
-        </p>
-
-        <p class="preview-note">
-          الحساب التجريبي يبقى متاحًا إلى أن تعيدي تحميل الصفحة.
         </p>
       </div>
     </section>

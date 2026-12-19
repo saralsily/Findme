@@ -57,3 +57,26 @@ input[type="file"]::file-selector-button {
     font-family: inherit;
     cursor: pointer;
 }
+/* Private claim conversation */
+.chat-list {
+    max-height: 400px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: var(--surface, #fff);
+    border-radius: 12px;
+}
+.chat-bubble {
+    align-self: flex-start;
+    max-width: 85%;
+    padding: 10px 14px;
+    border: 1px solid #dfd9ce;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    background: #faf8f0;
+}
+.chat-bubble.mine { align-self: flex-end; background: #e9efdd; }
+.chat-bubble p { margin: 6px 0 0; white-space: pre-wrap; }
+.chat-bubble small { opacity: .8; }

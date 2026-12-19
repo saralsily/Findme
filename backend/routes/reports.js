@@ -18,7 +18,8 @@ location,
 eventTime,
 custody,
 currentLocation,
-verificationQuestion
+verificationQuestion,
+custodyUpdatedAt
 } = req.body;
 
 if (!title || !type || !category ||
@@ -37,6 +38,22 @@ if (type !== "lost" && type !== "found") {
 
 const allowedCustody = ["", "held", "security", "left"];
 const safeCustody = allowedCustody.includes(custody) ? custody : "";
+const validDate = value => value && !Number.isNaN(new Date(value).getTime());
+if (!validDate(eventTime) || (custodyUpdatedAt && !validDate(custodyUpdatedAt))) {
+  return res.status(400).json({ message: "التاريخ والوقت غير صالحين." });
+}
+if (![title, category, location].every(value => typeof value === "string" && value.trim()) ||
+    title.trim().length > 120) {
+  return res.status(400).json({ message: "تحققي من اسم الغرض والتصنيف والموقع." });
+}
+if (type === "found" && (!safeCustody || !String(currentLocation || "").trim() ||
+    (safeCustody === "held" && !String(verificationQuestion || "").trim()))) {
+  return res.status(400).json({ message: "أكملي موقع الغرض وسؤال التحقق إذا كان معك." });
+}
+if (image && (typeof image !== "string" || image.length > 1500000 ||
+    !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image))) {
+  return res.status(400).json({ message: "الصورة غير صالحة أو أكبر من الحد المسموح." });
+}
 
 const report = await Report.create({
   userId: req.user.id,
@@ -50,7 +67,8 @@ const report = await Report.create({
   status: "open",
   custody: type === "found" ? safeCustody : "",
   currentLocation: currentLocation ? String(currentLocation).trim() : "",
-  verificationQuestion: verificationQuestion
+  custodyUpdatedAt: type === "found" ? new Date(custodyUpdatedAt || Date.now()) : null,
+  verificationQuestion: type === "found" && safeCustody === "held" && verificationQuestion
     ? String(verificationQuestion).trim()
     : ""
 });
@@ -135,7 +153,18 @@ if (report.userId.toString() !== req.user.id) {
   });
 }
 
-const { custody, currentLocation, status, eventTime } = req.body;
+const { custody, currentLocation, status, eventTime, verificationQuestion, custodyUpdatedAt } = req.body;
+if (report.status !== "open") return res.status(409).json({ message: "لا يمكن تعديل بلاغ مغلق أو تم تسليمه." });
+if (status !== undefined && !["open", "closed"].includes(status)) {
+  return res.status(400).json({ message: "حالة البلاغ غير صحيحة." });
+}
+if (report.type !== "found" && (custody !== undefined || currentLocation !== undefined || verificationQuestion !== undefined || custodyUpdatedAt !== undefined)) {
+  return res.status(400).json({ message: "لا يمكن تحديث موقع الاستلام لبلاغ مفقود." });
+}
+if ((eventTime !== undefined && Number.isNaN(new Date(eventTime).getTime())) ||
+    (custodyUpdatedAt !== undefined && Number.isNaN(new Date(custodyUpdatedAt).getTime()))) {
+  return res.status(400).json({ message: "التاريخ والوقت غير صالحين." });
+}
 const allowedCustody = ["", "held", "security", "left"];
 
 if (custody !== undefined) {
@@ -159,6 +188,19 @@ if (eventTime !== undefined) {
   report.eventTime = new Date(eventTime);
 }
 
+if (verificationQuestion !== undefined) {
+  report.verificationQuestion = String(verificationQuestion).trim();
+}
+if (report.type === "found") {
+  if (report.custody !== "held") report.verificationQuestion = "";
+  if (!report.custody || !report.currentLocation ||
+      (report.custody === "held" && !report.verificationQuestion)) {
+    return res.status(400).json({ message: "أكملي معلومات الغرض وسؤال التحقق." });
+  }
+  if (custody !== undefined || currentLocation !== undefined || verificationQuestion !== undefined || custodyUpdatedAt !== undefined) {
+    report.custodyUpdatedAt = new Date(custodyUpdatedAt || Date.now());
+  }
+}
 await report.save();
 return res.status(200).json({ report });
 } catch (err) {

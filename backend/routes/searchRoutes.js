@@ -26,11 +26,13 @@ router.get("/", requireAuth, async (req, res) => {
 
     const reports = await Report.find({
       status: "open",
+      ...(req.query.type === "found" ? { type: "found" } : {}),
       userId: { $ne: req.user.id },
      title: {
   $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
   $options: "i"
 }    })
+      .select("-image")
       .sort({ createdAt: -1 })
       .limit(50);
 

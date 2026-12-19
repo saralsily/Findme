@@ -393,27 +393,6 @@ small {
   text-align: center;
 }
 
-.demo-note {
-  margin-top: 24px;
-  padding: 14px;
-  border: 1px dashed #b5c59c;
-  border-radius: 9px;
-  background: #edf2e2;
-  font-size: 0.85rem;
-}
-
-.demo-note strong,
-.demo-note span {
-  display: block;
-}
-
-.preview-note {
-  margin: 20px 0 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-align: center;
-}
-
 /*  dashboard */
 
 .page-heading,

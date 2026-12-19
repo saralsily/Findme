@@ -7,7 +7,7 @@ const { requireAuth } = require("../middleware/auth");
 const router = express.Router();
 
 function createToken(user) {
-const secret = process.env.JWT_SECRET || "dev-secret-change-me";
+const secret = process.env.JWT_SECRET;
 return jwt.sign(
 {
 id: user._id.toString(),
@@ -32,9 +32,13 @@ if (!name || !email || !password) {
   });
 }
 
-if (password.length < 8) {
+if (name.length > 80 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  return res.status(400).json({ message: "تحققي من الاسم والبريد الإلكتروني." });
+}
+
+if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
   return res.status(400).json({
-    message: "كلمة المرور يجب أن تحتوي على ٨ أحرف على الأقل."
+    message: "كلمة المرور من ٨ أحرف على الأقل وبحد أقصى ٧٢ بايت."
   });
 }
 
@@ -64,6 +68,7 @@ return res.status(201).json({
   }
 });
 } catch (err) {
+if (err.code === 11000) return res.status(409).json({ message: "هذا البريد الإلكتروني مسجل مسبقًا." });
 return res.status(500).json({
 message: "حدث خطأ أثناء إنشاء الحساب.",
 error: err.message

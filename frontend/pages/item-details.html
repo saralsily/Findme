@@ -12,10 +12,11 @@
 <body>
 
 <header class="site-header">
-    <span class="logo" dir="ltr">
+    <a class="logo" dir="ltr" href="/#dashboard">
         <b class="logo-mark">⌕</b>
         Find<span class="logo-accent">Me</span>
-    </span>
+    </a>
+    <a class="button button-light" href="/#dashboard">الرئيسية</a>
 </header>
 
     <section class="wrap">
@@ -27,6 +28,7 @@
             <img id="itemPhoto" alt="صورة الغرض" hidden>
 
             <h2 id="itemTitle"></h2>
+            <p>حالة البلاغ: <span id="reportState"></span></p>
 
             <p>نوع البلاغ: <span id="itemKind"></span></p>
 
@@ -50,6 +52,8 @@
 
             </section>
 
+            <button id="reviewBtn" class="button button-green" hidden>مراجعة طلبات الاستلام</button>
+            <button id="closeReportBtn" class="button button-light" hidden>إغلاق البلاغ</button>
             <button id="updateBtn" class="button button-primary" hidden>
                 تحديث موقع الغرض
             </button>
@@ -102,6 +106,7 @@
 
     </section>
 
+    <script src="../js/api.js"></script>
     <script src="../js/item-details.js"></script>
 
 </body>

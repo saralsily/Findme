@@ -16,7 +16,7 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    const secret = process.env.JWT_SECRET || "dev-secret-change-me";
+    const secret = process.env.JWT_SECRET;
     const decoded = jwt.verify(token, secret);
     req.user = {
       id: decoded.id || decoded.userId,
