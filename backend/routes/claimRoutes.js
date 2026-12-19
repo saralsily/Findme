@@ -34,7 +34,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     const report = await Report.findById(foundReportId);
 
-    if (!report || report.type !== "found" || report.status !== "open") {
+    if (!report || report.type !== "found" || report.status !== "open" || report.custody !== "held" || !report.verificationQuestion) {
       return res.status(404).json({
         message: "Open found report not found"
       });
@@ -175,6 +175,9 @@ router.patch("/:claimId/decision", requireAuth, async (req, res) => {
     }
 
     if (status === "accepted") {
+      if (report.custody !== "held" || !report.verificationQuestion) {
+        return res.status(409).json({ message: "الغرض لم يعد متاحًا لطلب الاستلام." });
+      }
       const accepted = await Claim.exists({
         foundReportId: report._id,
         status: { $in: ["accepted", "completed"] },
@@ -197,6 +200,7 @@ router.patch("/:claimId/decision", requireAuth, async (req, res) => {
       claim
     });
   } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: "Another request is already accepted" });
     console.error("Decision error:", error);
     return res.status(500).json({
       message: "Failed to update request"
@@ -332,6 +336,61 @@ router.patch("/:claimId/complete", requireAuth, async (req, res) => {
     return res.status(500).json({
       message: "Failed to complete pickup"
     });
+  }
+});
+
+// Private conversation between the finder and approved requester.
+async function conversation(req, res) {
+  if (!validId(req.params.claimId)) {
+    res.status(400).json({ message: "معرّف الطلب غير صالح." });
+    return null;
+  }
+  const claim = await Claim.findById(req.params.claimId).select("+messages");
+  if (!claim) {
+    res.status(404).json({ message: "الطلب غير موجود." });
+    return null;
+  }
+  const report = await Report.findById(claim.foundReportId).select("title userId");
+  if (!report || (String(claim.requesterId) !== req.user.id && String(report.userId) !== req.user.id)) {
+    res.status(403).json({ message: "غير مصرح لك برؤية المحادثة." });
+    return null;
+  }
+  if (!["accepted", "completed"].includes(claim.status)) {
+    res.status(403).json({ message: "التواصل متاح بعد الموافقة على الطلب." });
+    return null;
+  }
+  return { claim, report };
+}
+
+router.get("/:claimId/messages", requireAuth, async (req, res) => {
+  try {
+    const result = await conversation(req, res);
+    if (!result) return;
+    const { claim, report } = result;
+    res.json({ title: report.title, reportId: String(report._id),
+      status: claim.status, isFinder: String(report.userId) === req.user.id,
+      messages: claim.messages || [] });
+  } catch (_) {
+    res.status(500).json({ message: "تعذر تحميل المحادثة." });
+  }
+});
+
+router.post("/:claimId/messages", requireAuth, async (req, res) => {
+  try {
+    const result = await conversation(req, res);
+    if (!result) return;
+    const { claim } = result;
+    const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+    if (!text || text.length > 1000) return res.status(400).json({ message: "اكتبي رسالة من ١ إلى ١٠٠٠ حرف." });
+    const updated = await Claim.findOneAndUpdate(
+      { _id: claim._id, status: "accepted" },
+      { $push: { messages: { $each: [{ senderId: req.user.id, text, sentAt: new Date() }], $slice: -200 } } },
+      { new: true, runValidators: true }
+    ).select("+messages");
+    if (!updated) return res.status(409).json({ message: "المحادثة مغلقة." });
+    res.status(201).json({ messages: updated.messages });
+  } catch (_) {
+    res.status(500).json({ message: "تعذر إرسال الرسالة." });
   }
 });
 

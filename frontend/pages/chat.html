@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindMe | التواصل بشأن الاستلام</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../css/reports.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/#dashboard" dir="ltr"><b class="logo-mark">⌕</b>Find<span class="logo-accent">Me</span></a>
+    <a class="button button-light" href="/#dashboard">الرئيسية</a>
+  </header>
+  <main class="wrap">
+    <section class="card form">
+      <h1>التواصل بشأن الاستلام</h1>
+      <h2 id="itemTitle"></h2>
+      <p class="muted">المحادثة خاصة بصاحبة البلاغ والطالبة التي تمت الموافقة على طلبها.</p>
+      <div id="messagesList" class="chat-list" role="log"></div>
+      <form id="chatForm" hidden>
+        <label for="chatMessage">رسالتك</label>
+        <textarea id="chatMessage" maxlength="1000" rows="3" required></textarea>
+        <button type="submit" class="button button-primary">إرسال</button>
+      </form>
+      <p id="msg" role="status"></p>
+      <div class="actions">
+        <button id="refreshChat" class="button button-light" type="button">تحديث الرسائل</button>
+        <a id="chatBack" href="/#requests">العودة للطلبات</a>
+      </div>
+    </section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/chat.js"></script>
+</body>
+</html>

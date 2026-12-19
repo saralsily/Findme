@@ -1,5 +1,7 @@
-require("dotenv").config();
 const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+// A private per-process secret is used for localhost when .env is not configured.
+if (!process.env.JWT_SECRET) process.env.JWT_SECRET = require("crypto").randomBytes(32).toString("hex");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -15,7 +17,7 @@ const MONGO_URI =
 process.env.MONGO_URI || "mongodb://127.0.0.1:27017/findme_db";
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
 // تقديم ملفات الواجهة الأمامية من مجلد frontend
 app.use(express.static(path.join(__dirname, "..", "frontend")));
@@ -36,4 +38,5 @@ console.log(`Server running on http://localhost:${PORT}`);
 })
 .catch((err) => {
 console.error("MongoDB connection error:", err.message);
+process.exitCode = 1;
 });

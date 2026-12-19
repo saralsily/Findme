@@ -12,10 +12,11 @@
 <body>
 
  <header class="site-header">
-    <span class="logo" dir="ltr">
+    <a class="logo" dir="ltr" href="/#dashboard">
         <b class="logo-mark">⌕</b>
         Find<span class="logo-accent">Me</span>
-    </span>
+    </a>
+    <a class="button button-light" href="/#dashboard">الرئيسية</a>
 </header>
 
     <section class="wrap">
@@ -45,8 +46,8 @@
                     <input type="datetime-local" id="time"
                            name="time" required>
 
-                    <button type="submit" class="primary">
-                        تأكيد الموافقة
+                    <button type="submit" class="button button-primary">
+                        حفظ الموافقة والموعد
                     </button>
 
                     <button type="button" id="cancelPickup">
@@ -59,11 +60,12 @@
 
             <p id="msg" role="status"></p>
 
-            <a href="item-details.html">العودة لتفاصيل الغرض</a>
+            <a id="detailBack" href="/#reports">العودة لتفاصيل الغرض</a>
 
         </section>
     </section>
 
+    <script src="../js/api.js"></script>
     <script src="../js/claims.js"></script>
 
 </body>

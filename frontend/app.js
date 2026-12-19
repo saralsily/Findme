@@ -1,8 +1,4 @@
-/*
- * Frontend 1 preview.
- * Accounts and example records stay in memory until the page reloads.
- */
-
+// Frontend 1: account management, dashboard, search and requests.
 class ItemSearch {
   constructor(form, input, onSearch) {
     this.form = form;
@@ -27,24 +23,12 @@ class FindMeApp {
     this.currentUser = null;
     this.searchQuery = "";
 
-    this.accounts = [
-      {
-        id: "user-1",
-        name: "سارة",
-        email: "sarah@example.com",
-        password: "findme123"
-      }
-    ];
 
-    /*
-     * Frontend 2 adds these pages.
-     * Update these filenames together when joining both parts.
-     */
     this.pages = {
       lostReport: "/pages/report-lost.html",
       foundReport: "/pages/report-found.html",
       reportDetails: "/pages/item-details.html",
-      chat: "chat.html"
+      chat: "/pages/chat.html"
     };
 
     this.pageNames = [
@@ -56,147 +40,31 @@ class FindMeApp {
       "requests"
     ];
 
-    this.reports = [
-      {
-        id: "lost-1",
-        userId: "user-1",
-        type: "lost",
-        title: "سماعات بيضاء",
-        category: "سماعات",
-        location: "المكتبة",
-        eventTime: "2026-12-10T10:00:00+03:00",
-        status: "جارٍ البحث",
-        custody: "",
-        currentLocation: "",
-        updatedAt: ""
-      },
-      {
-        id: "lost-2",
-        userId: "user-1",
-        type: "lost",
-        title: "قارورة وردية",
-        category: "قارورة",
-        location: "الكافتيريا",
-        eventTime: "2026-12-09T12:00:00+03:00",
-        status: "جارٍ البحث",
-        custody: "",
-        currentLocation: "",
-        updatedAt: ""
-      },
-      {
-        id: "found-1",
-        userId: "user-2",
-        type: "found",
-        title: "سماعات بيضاء",
-        category: "سماعات",
-        location: "المكتبة",
-        eventTime: "2026-12-10T10:30:00+03:00",
-        status: "متاح",
-        custody: "held",
-        currentLocation: "مع الطالبة التي عثرت عليها",
-        updatedAt: "2026-12-10T11:00:00+03:00"
-      },
-      {
-        id: "found-2",
-        userId: "user-3",
-        type: "found",
-        title: "قارورة وردية",
-        category: "قارورة",
-        location: "الكافتيريا",
-        eventTime: "2026-12-09T12:30:00+03:00",
-        status: "متاح",
-        custody: "security",
-        currentLocation: "مكتب الأمن في كلية الحاسب",
-        updatedAt: "2026-12-09T13:00:00+03:00"
-      },
-      {
-        id: "found-3",
-        userId: "user-4",
-        type: "found",
-        title: "حقيبة سوداء",
-        category: "حقيبة",
-        location: "مبنى كلية الحاسب",
-        eventTime: "2026-12-10T09:00:00+03:00",
-        status: "متاح",
-        custody: "left",
-        currentLocation: "على المقعد بجانب المدخل",
-        updatedAt: "2026-12-10T09:15:00+03:00"
-      },
-      {
-        id: "found-4",
-        userId: "user-1",
-        type: "found",
-        title: "دفتر أزرق",
-        category: "قرطاسية",
-        location: "قاعة ٢١٠",
-        eventTime: "2026-12-08T11:00:00+03:00",
-        status: "متاح",
-        custody: "security",
-        currentLocation: "مكتب الأمن في كلية الحاسب",
-        updatedAt: "2026-12-08T11:30:00+03:00"
-      }
-    ];
-
-    /*
-     * These are example matching results.
-     * Backend 4 will supply the actual matches and reasons later.
-     */
-    this.matches = [
-      {
-        userId: "user-1",
-        lostReportId: "lost-1",
-        foundReportId: "found-1",
-        reasons: [
-          "نفس نوع الغرض",
-          "نفس موقع الفقد",
-          "وقت العثور قريب من وقت الفقد"
-        ]
-      },
-      {
-        userId: "user-1",
-        lostReportId: "lost-2",
-        foundReportId: "found-2",
-        reasons: [
-          "نفس نوع الغرض",
-          "نفس الموقع",
-          "العثور في اليوم نفسه"
-        ]
-      }
-    ];
-
-    this.requests = [
-      {
-        id: "request-1",
-        userId: "user-1",
-        reportId: "found-1",
-        status: "accepted",
-        submittedAt: "2026-12-10T11:15:00+03:00",
-        pickupLocation: "مكتب الأمن في كلية الحاسب",
-        pickupTime: "2026-12-13T12:00:00+03:00"
-      },
-      {
-        id: "request-2",
-        userId: "user-1",
-        reportId: "found-2",
-        status: "pending",
-        submittedAt: "2026-12-10T12:00:00+03:00",
-        pickupLocation: "",
-        pickupTime: ""
-      },
-      {
-        id: "request-3",
-        userId: "user-1",
-        reportId: "found-3",
-        status: "rejected",
-        submittedAt: "2026-12-09T10:00:00+03:00",
-        pickupLocation: "",
-        pickupTime: ""
-      }
-    ];
-
+    this.reports = [];
+    this.matches = [];
+    this.requests = [];
+    this.searchResults = [];
+    this.searchLoading = false;
+    this.searchError = "";
+    this.loadErrors = {};
+    this.loading = true;
     this.bindEvents();
     this.connectFrontendLinks();
-    this.showCurrentPage();
+    this.restoreSession();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) this.restoreSession();
+    });
+    // Refresh the request list while it is open so decisions appear without a reload.
+    setInterval(() => {
+      if (this.currentUser && !this.loading && !document.hidden &&
+          window.location.hash === "#requests") this.loadData();
+    }, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && this.currentUser && !this.loading &&
+          ["#dashboard", "#reports", "#requests"].includes(window.location.hash)) {
+        this.loadData();
+      }
+    });
   }
 
   bindEvents() {
@@ -239,6 +107,12 @@ class FindMeApp {
   }
 
   connectFrontendLinks() {
+    document.getElementById("refreshData").addEventListener("click", () => {
+      if (this.currentUser) this.loadData();
+    });
+    document.getElementById("requestsLink").addEventListener("click", () => {
+      if (this.currentUser && !this.loading) this.loadData();
+    });
     document.getElementById("lostReportLink").setAttribute(
       "href",
       this.pages.lostReport
@@ -250,75 +124,126 @@ class FindMeApp {
     );
   }
 
-  login(event) {
-    event.preventDefault();
 
-    var emailInput = document.getElementById("loginEmail");
-    var passwordInput = document.getElementById("loginPassword");
-    var message = document.getElementById("loginMessage");
-
-    var email = emailInput.value.trim().toLowerCase();
-    var password = passwordInput.value;
-
-    message.textContent = "";
-
-    for (var i = 0; i < this.accounts.length; i++) {
-      var account = this.accounts[i];
-
-      if (account.email === email && account.password === password) {
-        passwordInput.value = "";
-        this.startSession(account);
-        return;
-      }
+  async restoreSession() {
+    const token = FindMeAPI.token();
+    if (!token) {
+      this.currentUser = null;
+      this.showCurrentPage();
+      return;
     }
-
-    message.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    try {
+      const data = await FindMeAPI.request("/api/auth/me");
+      if (token !== FindMeAPI.token()) return;
+      this.currentUser = data.user;
+      this.showCurrentPage();
+      this.loadData();
+    } catch (error) {
+      this.currentUser = null;
+      if (error.status === 401 || error.status === 404) {
+        sessionStorage.removeItem("findmeToken");
+      }
+      this.showCurrentPage();
+      document.getElementById("loginMessage").textContent = error.message;
+    }
   }
 
-  register(event) {
-    event.preventDefault();
+  async login(event) {
+  event.preventDefault();
 
-    var nameInput = document.getElementById("registerName");
-    var emailInput = document.getElementById("registerEmail");
-    var passwordInput = document.getElementById("registerPassword");
-    var message = document.getElementById("registerMessage");
+  var emailInput = document.getElementById("loginEmail");
+  var passwordInput = document.getElementById("loginPassword");
+  var message = document.getElementById("loginMessage");
 
-    var name = nameInput.value.trim();
-    var email = emailInput.value.trim().toLowerCase();
-    var password = passwordInput.value;
+  var email = emailInput.value.trim().toLowerCase();
+  var password = passwordInput.value;
 
-    message.textContent = "";
+  message.textContent = "";
 
-    if (name.length === 0) {
-      message.textContent = "أدخلي اسمك.";
-      nameInput.focus();
+  try {
+    var response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: email,
+        password: password
+      })
+    });
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.message;
       return;
     }
 
-    if (password.length < 8) {
-      message.textContent = "كلمة المرور يجب أن تحتوي على ٨ أحرف على الأقل.";
+    sessionStorage.setItem("findmeToken", data.token);
+
+    passwordInput.value = "";
+    this.startSession(data.user);
+
+  } catch (error) {
+    message.textContent = "تعذر الاتصال بالخادم.";
+  }
+}
+
+  async register(event) {
+  event.preventDefault();
+
+  var nameInput = document.getElementById("registerName");
+  var emailInput = document.getElementById("registerEmail");
+  var passwordInput = document.getElementById("registerPassword");
+  var message = document.getElementById("registerMessage");
+
+  var name = nameInput.value.trim();
+  var email = emailInput.value.trim().toLowerCase();
+  var password = passwordInput.value;
+
+  message.textContent = "";
+
+  if (name.length === 0) {
+    message.textContent = "أدخلي اسمك.";
+    nameInput.focus();
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل.";
+    return;
+  }
+
+  try {
+    var response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        password: password
+      })
+    });
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.message;
       return;
     }
 
-    for (var i = 0; i < this.accounts.length; i++) {
-      if (this.accounts[i].email === email) {
-        message.textContent = "هذا البريد مستخدم في حساب آخر.";
-        return;
-      }
-    }
+    sessionStorage.setItem("findmeToken", data.token);
 
-    var account = {
-      id: "user-" + (this.accounts.length + 10),
-      name: name,
-      email: email,
-      password: password
-    };
-
-    this.accounts.push(account);
     document.getElementById("registerForm").reset();
 
-    this.startSession(account);
+    this.startSession(data.user);
+
+  } catch (error) {
+    message.textContent = "تعذر الاتصال بالخادم.";
   }
+}
 
   startSession(account) {
     this.currentUser = {
@@ -333,14 +258,19 @@ class FindMeApp {
     document.getElementById("searchInput").value = "";
     document.getElementById("reportFilter").value = "all";
 
-    this.renderAll();
+    this.loadData();
     window.location.hash = "dashboard";
     this.showCurrentPage();
   }
 
   logout() {
+    sessionStorage.removeItem("findmeToken");
     this.currentUser = null;
     this.searchQuery = "";
+    this.reports = [];
+    this.matches = [];
+    this.requests = [];
+    this.searchResults = [];
 
     document.getElementById("loginForm").reset();
     document.getElementById("registerForm").reset();
@@ -383,6 +313,7 @@ class FindMeApp {
 
     document.getElementById("mainNavigation").hidden = !signedIn;
     document.getElementById("logoutButton").hidden = !signedIn;
+    document.getElementById("refreshData").hidden = !signedIn;
 
     this.updateNavigation(pageName);
 
@@ -407,6 +338,102 @@ class FindMeApp {
     }
   }
 
+  async loadData() {
+    const token = FindMeAPI.token();
+    if (!this.currentUser || !token) return;
+    const version = (this.loadVersion || 0) + 1;
+    this.loadVersion = version;
+    const userId = this.currentUser.id;
+    const active = () => this.currentUser && FindMeAPI.token() === token &&
+      this.loadVersion === version;
+    this.loading = true;
+    this.loadErrors = {};
+    this.reports = [];
+    this.matches = [];
+    this.requests = [];
+    this.searchResults = [];
+    this.searchLoading = false;
+    this.searchError = "";
+    this.renderAll();
+
+    const reportsById = new Map();
+    let ownReports = [];
+    const errors = {};
+    try {
+      const data = await FindMeAPI.request("/api/reports/my");
+      ownReports = data.reports.slice().reverse();
+      ownReports.forEach(report => reportsById.set(report.id, report));
+    } catch (error) {
+      errors.reports = error.message;
+      if (error.status === 401 && active()) { this.logout(); return; }
+    }
+    if (!active()) return;
+
+    const matches = [];
+    const reasons = {
+      "Same category": "نفس نوع الغرض",
+      "Same location": "نفس الموقع",
+      "Within 7 days": "فرق الوقت لا يتجاوز ٧ أيام"
+    };
+    try {
+      for (const lost of ownReports.filter(report => report.type === "lost" && report.status === "open")) {
+        const data = await FindMeAPI.request("/api/matching/" + encodeURIComponent(lost.id));
+        for (const match of data.matches) {
+          if (!active()) return;
+          const id = String(match.reportId);
+          if (!reportsById.has(id)) {
+            const detail = await FindMeAPI.request("/api/reports/" + encodeURIComponent(id));
+            reportsById.set(id, detail.report);
+          }
+          matches.push({
+            userId,
+            lostReportId: lost.id,
+            foundReportId: id,
+            score: match.score,
+            reasons: match.reasons.map(reason => reasons[reason] || reason)
+          });
+        }
+      }
+    } catch (error) {
+      errors.matches = error.message;
+    }
+    if (!active()) return;
+
+    const requests = [];
+    try {
+      const data = await FindMeAPI.request("/api/claims/my");
+      for (const claim of data.claims.slice().reverse()) {
+        const found = claim.foundReportId;
+        if (!found) continue;
+        const id = String(found.id || found._id || found);
+        if (!reportsById.has(id)) {
+          // The API populates the report title; no extra user data is needed here.
+          reportsById.set(id, { id, title: found.title || "بلاغ الغرض", userId: null });
+        }
+        requests.push({
+          id: String(claim._id),
+          userId,
+          reportId: id,
+          status: claim.status,
+          submittedAt: claim.createdAt,
+          pickupLocation: claim.pickupLocation,
+          pickupTime: claim.pickupDate,
+          decisionNote: claim.decisionNote || ""
+        });
+      }
+    } catch (error) {
+      errors.requests = error.message;
+    }
+    if (!active()) return;
+    this.reports = [...reportsById.values()];
+    this.matches = matches.sort((a, b) => b.score - a.score);
+    this.requests = requests;
+    this.loadErrors = errors;
+    this.loading = false;
+    this.renderAll();
+    if (this.searchQuery && !this.searchLoading) this.search(this.searchQuery, false);
+  }
+
   renderAll() {
     this.renderDashboard();
     this.renderReports();
@@ -425,7 +452,6 @@ class FindMeApp {
 
     var reportCount = 0;
 
-    // The last records in the example array are the newest submissions.
     for (var i = this.reports.length - 1; i >= 0; i--) {
       var report = this.reports[i];
 
@@ -438,7 +464,7 @@ class FindMeApp {
     if (reportCount === 0) {
       this.showEmptyState(
         reportsContainer,
-        "ما عندك بلاغات حاليًا. أضيفي بلاغًا من الأزرار بالأعلى."
+        this.loading ? "جارٍ تحميل البلاغات..." : (this.loadErrors.reports || "ما عندك بلاغات حاليًا. أضيفي بلاغًا من الأزرار بالأعلى.")
       );
     }
 
@@ -464,62 +490,64 @@ class FindMeApp {
     if (matchCount === 0) {
       this.showEmptyState(
         matchesContainer,
-        "تظهر هنا التطابقات المحتملة لبلاغاتك المفقودة."
+        this.loading ? "جارٍ تحميل التطابقات..." : (this.loadErrors.matches || this.loadErrors.reports || "تظهر هنا التطابقات المحتملة لبلاغاتك المفقودة.")
       );
     }
   }
 
-  search(query) {
-    this.searchQuery = query;
-
-    document.getElementById("searchInput").value = query;
-    document.getElementById("dashboardSearchInput").value = query;
-
+  async search(query, navigate = true) {
+    this.searchQuery = query.trim();
+    document.getElementById("searchInput").value = this.searchQuery;
+    document.getElementById("dashboardSearchInput").value = this.searchQuery;
+    if (navigate) window.location.hash = "search";
+    const token = FindMeAPI.token();
+    const version = (this.searchVersion || 0) + 1;
+    this.searchVersion = version;
+    this.searchResults = [];
+    this.searchError = "";
+    this.searchLoading = !!this.searchQuery;
     this.renderSearchResults();
-    window.location.hash = "search";
+    if (!this.searchQuery) return;
+    try {
+      const data = await FindMeAPI.request("/api/search?type=found&q=" + encodeURIComponent(this.searchQuery));
+      if (token !== FindMeAPI.token() || version !== this.searchVersion) return;
+      this.searchResults = data.reports.filter(report => report.type === "found");
+    } catch (error) {
+      if (token !== FindMeAPI.token() || version !== this.searchVersion) return;
+      this.searchError = error.message;
+      if (error.status === 401) { this.logout(); return; }
+    }
+    this.searchLoading = false;
+    this.renderSearchResults();
   }
 
   renderSearchResults() {
     var container = document.getElementById("searchResults");
     var summary = document.getElementById("searchSummary");
-    var query = this.searchQuery.toLowerCase();
-    var count = 0;
-
     this.clearContainer(container);
-
-    for (var i = 0; i < this.reports.length; i++) {
-      var report = this.reports[i];
-
-      if (report.type !== "found") {
-        continue;
-      }
-
-      var title = report.title.toLowerCase();
-
-      if (query === "" || title.indexOf(query) !== -1) {
-        var match = this.findMatch(report.id);
-
-        container.appendChild(this.createFoundCard(report, match));
-        count++;
-      }
+    if (this.searchLoading) {
+      summary.textContent = "جارٍ البحث...";
+      return;
     }
-
-    if (query === "") {
-      summary.textContent = "عدد بلاغات الموجودات المعروضة " + count;
-    } else {
-      summary.textContent =
-        "نتائج البحث عن «" + this.searchQuery + "» — " + count;
+    if (this.searchError) {
+      summary.textContent = this.searchError;
+      return;
     }
-
-    if (count === 0) {
-      this.showEmptyState(
-        container,
-        "ما لقينا بلاغًا بهذا الاسم. جرّبي كلمة ثانية أو اسمًا أقصر."
-      );
+    if (!this.searchQuery) {
+      summary.textContent = "اكتبي اسم الغرض للبحث.";
+      return;
+    }
+    for (const report of this.searchResults) {
+      container.appendChild(this.createFoundCard(report, this.findMatch(report.id)));
+    }
+    summary.textContent = "نتائج البحث عن «" + this.searchQuery + "» — " + this.searchResults.length;
+    if (this.searchResults.length === 0) {
+      this.showEmptyState(container, "ما لقينا بلاغًا بهذا الاسم. جرّبي كلمة ثانية.");
     }
   }
 
   renderReports() {
+    if (!this.currentUser) return;
     var container = document.getElementById("myReports");
     var filter = document.getElementById("reportFilter").value;
     var count = 0;
@@ -540,7 +568,7 @@ class FindMeApp {
     if (count === 0) {
       this.showEmptyState(
         container,
-        "ما عندك بلاغات معروضة لهذا النوع."
+        this.loading ? "جارٍ تحميل البلاغات..." : (this.loadErrors.reports || "ما عندك بلاغات معروضة لهذا النوع.")
       );
     }
   }
@@ -569,7 +597,7 @@ class FindMeApp {
     if (count === 0) {
       this.showEmptyState(
         container,
-        "تظهر هنا طلبات الاستلام التي ترسلينها من صفحة تفاصيل البلاغ."
+        this.loading ? "جارٍ تحميل الطلبات..." : (this.loadErrors.requests || "تظهر هنا طلبات الاستلام التي ترسلينها من صفحة تفاصيل البلاغ.")
       );
     }
   }
@@ -596,7 +624,7 @@ class FindMeApp {
 
     var details = this.createElement("dl", "", "details-list");
 
-    this.addDetail(details, "الحالة", report.status);
+    this.addDetail(details, "الحالة", report.status === "open" ? (report.type === "lost" ? "جارٍ البحث" : "متاح") : report.status === "delivered" ? "تم التسليم" : report.status === "closed" ? "مغلق" : report.status);
     this.addDetail(details, "الموقع", report.location);
     this.addDetail(details, "وقت الفقد أو العثور", this.formatDate(report.eventTime));
 
@@ -667,7 +695,7 @@ class FindMeApp {
     note.appendChild(
       this.createElement(
         "p",
-        "قد يطابق بلاغك «" + lostReport.title + "»."
+        "قد يطابق بلاغك «" + lostReport.title + "» — درجة التطابق " + match.score + "/100."
       )
     );
 
@@ -723,7 +751,7 @@ class FindMeApp {
       )
     );
 
-    if (request.status === "accepted") {
+    if (request.status === "accepted" || request.status === "completed") {
       var pickupPanel = this.createElement("div", "", "pickup-panel");
 
       pickupPanel.appendChild(
@@ -764,6 +792,8 @@ class FindMeApp {
       );
     }
 
+    if (request.decisionNote) card.appendChild(this.createElement("p", request.decisionNote, "request-note"));
+
     if (request.status === "rejected") {
       card.appendChild(
         this.createElement(
@@ -797,7 +827,7 @@ class FindMeApp {
     this.addDetail(
       details,
       "آخر تحديث للمكان",
-      this.formatDate(report.updatedAt)
+      this.formatDate(report.custodyUpdatedAt || report.updatedAt)
     );
   }
 
@@ -853,6 +883,8 @@ class FindMeApp {
 
       case "rejected":
         return "مرفوض";
+      case "completed":
+        return "تم الاستلام";
 
       default:
         return "بانتظار التحديث";
@@ -860,6 +892,7 @@ class FindMeApp {
   }
 
   formatDate(value) {
+    if (!value) return "غير محدد";
     var date = new Date(value);
 
     if (isNaN(date.getTime())) {

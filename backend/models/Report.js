@@ -61,6 +61,7 @@ const reportSchema = new mongoose.Schema(
       default: "",
       trim: true
     },
+    custodyUpdatedAt: { type: Date, default: null },
     verificationQuestion: {
       type: String,
       default: "",

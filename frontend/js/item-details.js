@@ -1,168 +1,118 @@
 class ItemDetails {
-
     constructor(item, currentUser) {
         this.item = item;
         this.currentUser = currentUser;
-
         this.displayDetails();
         this.setupEvents();
     }
 
+    get isOwner() {
+        return String(this.item.userId) === this.currentUser.id;
+    }
+
     displayDetails() {
-
-        document.getElementById("itemTitle").textContent =
-            this.item.title;
-
-        document.getElementById("itemKind").textContent =
-            this.item.kind === "found" ? "غرض موجود" : "غرض مفقود";
-
-        document.getElementById("itemCategory").textContent =
-            this.item.category;
-
-        document.getElementById("itemLocation").textContent =
-            this.item.location;
-
-        document.getElementById("itemAt").textContent =
-            this.item.at;
-
-        document.getElementById("itemDescription").textContent =
-            this.item.description;
-
-        if (this.item.kind === "found") {
-            this.displayCustody();
+        const item = this.item;
+        document.getElementById("itemTitle").textContent = item.title;
+        document.getElementById("itemKind").textContent = item.type === "found" ? "غرض موجود" : "غرض مفقود";
+        document.getElementById("itemCategory").textContent = item.category;
+        document.getElementById("itemLocation").textContent = item.location;
+        document.getElementById("itemAt").textContent = FindMeAPI.formatDate(item.eventTime);
+        document.getElementById("itemDescription").textContent = item.description || "لا يوجد وصف";
+        document.getElementById("reportState").textContent =
+            item.status === "delivered" ? "تم التسليم" : item.status === "closed" ? "مغلق" : item.type === "lost" ? "جارٍ البحث" : "متاح";
+        const photo = document.getElementById("itemPhoto");
+        if (item.image && /^data:image\/(jpeg|png|webp);base64,/.test(item.image)) {
+            photo.src = item.image;
+            photo.hidden = false;
         }
+        if (item.type === "found") this.displayCustody();
+        document.getElementById("updateBtn").hidden = !(this.isOwner && item.type === "found" && item.status === "open");
+        document.getElementById("reviewBtn").hidden = !(this.isOwner && item.type === "found");
+        document.getElementById("closeReportBtn").hidden = !(this.isOwner && item.type === "lost" && item.status === "open");
+        document.getElementById("claimBtn").hidden =
+            this.isOwner || item.type !== "found" || item.status !== "open" ||
+            item.custody !== "held" || !item.verificationQuestion;
     }
 
     displayCustody() {
-
         document.getElementById("custodyDetails").hidden = false;
-
-        const statusNames = {
-            held: "مع الطالبة",
-            security: "عند الأمن",
-            left: "آخر مشاهدة"
-        };
-
-        document.getElementById("itemStatus").textContent =
-            statusNames[this.item.status];
-
-        document.getElementById("itemCurrent").textContent =
-            this.item.current;
-
+        const statusNames = { held: "مع الطالبة", security: "عند الأمن", left: "آخر مشاهدة" };
+        document.getElementById("itemStatus").textContent = statusNames[this.item.custody] || "غير محدد";
+        document.getElementById("itemCurrent").textContent = this.item.currentLocation || "غير محدد";
         document.getElementById("itemUpdated").textContent =
-            this.item.updated;
-
-        if (this.item.user === this.currentUser) {
-
-            document.getElementById("updateBtn").hidden = false;
-
-        } else if (this.item.status === "held") {
-
-            document.getElementById("claimBtn").hidden = false;
-        }
+            FindMeAPI.formatDate(this.item.custodyUpdatedAt || this.item.updatedAt);
     }
+
     setupEvents() {
-        document.getElementById("claimBtn")
-    .addEventListener("click", () => {
-        window.location.href = "claim-item.html";
-    });
-
-    document.getElementById("updateBtn")
-        .addEventListener("click", () => {
-            this.openUpdateForm();
+        document.getElementById("claimBtn").addEventListener("click", () => {
+            window.location.href = "claim-item.html?id=" + encodeURIComponent(this.item.id);
         });
-
-    document.getElementById("cancelBtn")
-        .addEventListener("click", () => {
+        document.getElementById("reviewBtn").addEventListener("click", () => {
+            window.location.href = "review-requests.html?id=" + encodeURIComponent(this.item.id);
+        });
+        document.getElementById("closeReportBtn").addEventListener("click", async () => {
+            if (!window.confirm("هل تم العثور على غرضك وتريدين إغلاق البلاغ؟")) return;
+            try {
+                const data = await FindMeAPI.request("/api/reports/" + this.item.id + "/status", "PATCH", { status: "closed" });
+                this.item = data.report;
+                this.displayDetails();
+                document.getElementById("msg").textContent = "تم إغلاق البلاغ.";
+            } catch (error) { FindMeAPI.showError(error); }
+        });
+        document.getElementById("updateBtn").addEventListener("click", () => this.openUpdateForm());
+        document.getElementById("cancelBtn").addEventListener("click", () => {
             document.getElementById("updateSection").hidden = true;
         });
+        document.getElementById("newStatus").addEventListener("change", () => this.toggleQuestion());
+        document.getElementById("updateForm").addEventListener("submit", event => this.updateItem(event));
+    }
 
-    document.getElementById("newStatus")
-        .addEventListener("change", () => {
-            this.toggleQuestion();
-        });
+    openUpdateForm() {
+        document.getElementById("updateSection").hidden = false;
+        document.getElementById("newStatus").value = this.item.custody || "held";
+        document.getElementById("newCurrent").value = this.item.currentLocation;
+        document.getElementById("newUpdated").value = FindMeAPI.localInput();
+        document.getElementById("newQuestion").value = this.item.verificationQuestion || "";
+        this.toggleQuestion();
+    }
 
-    document.getElementById("updateForm")
-        .addEventListener("submit", (event) => {
-            this.updateItem(event);
-        });
-}
+    toggleQuestion() {
+        const held = document.getElementById("newStatus").value === "held";
+        const question = document.getElementById("newQuestion");
+        document.getElementById("updateVerify").hidden = !held;
+        question.required = held;
+        if (!held) question.value = "";
+    }
 
-openUpdateForm() {
-
-    document.getElementById("updateSection").hidden = false;
-
-    document.getElementById("newStatus").value =
-        this.item.status;
-
-    document.getElementById("newCurrent").value =
-        this.item.current;
-
-    document.getElementById("newUpdated").value =
-        this.item.updated.replace(" ", "T");
-
-    document.getElementById("newQuestion").value =
-        this.item.question || "";
-
-    this.toggleQuestion();
-}
-
-toggleQuestion() {
-
-    const status = document.getElementById("newStatus").value;
-    const question = document.getElementById("newQuestion");
-
-    if (status === "held") {
-        document.getElementById("updateVerify").hidden = false;
-        question.required = true;
-    } else {
-        document.getElementById("updateVerify").hidden = true;
-        question.required = false;
-        question.value = "";
+    async updateItem(event) {
+        event.preventDefault();
+        if (!this.isOwner || this.item.type !== "found") return;
+        const button = event.target.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+            const data = await FindMeAPI.request("/api/reports/" + this.item.id + "/status", "PATCH", {
+                custody: document.getElementById("newStatus").value,
+                currentLocation: document.getElementById("newCurrent").value.trim(),
+                custodyUpdatedAt: new Date(document.getElementById("newUpdated").value).toISOString(),
+                verificationQuestion: document.getElementById("newQuestion").value.trim()
+            });
+            this.item = data.report;
+            this.displayDetails();
+            document.getElementById("updateSection").hidden = true;
+            document.getElementById("msg").textContent = "تم تحديث بيانات الغرض.";
+        } catch (error) {
+            FindMeAPI.showError(error);
+        } finally {
+            button.disabled = false;
+        }
     }
 }
 
-updateItem(event) {
-
-    event.preventDefault();
-
-    if (this.item.user !== this.currentUser ||
-        this.item.kind !== "found") {
-        return;
-    }
-
-    this.item.status =
-        document.getElementById("newStatus").value;
-
-    this.item.current =
-        document.getElementById("newCurrent").value;
-
-    this.item.updated =
-        document.getElementById("newUpdated").value;
-
-    this.item.question =
-        document.getElementById("newQuestion").value;
-
-    this.displayDetails();
-
-    document.getElementById("updateSection").hidden = true;
-
-    document.getElementById("msg").textContent =
-        "تم تحديث بيانات الغرض تجريبيًا.";
+async function openDetails() {
+    const user = await FindMeAPI.requireUser();
+    if (!user) return;
+    const id = FindMeAPI.reportId();
+    const data = await FindMeAPI.request("/api/reports/" + encodeURIComponent(id));
+    new ItemDetails(data.report, user);
 }
-}
-
-// Temporary mock data
-new ItemDetails({
-    id: 1,
-    user: "student1",
-    kind: "found",
-    title: "سماعات بيضاء",
-    category: "سماعات",
-    location: "المكتبة",
-    at: "2026-12-10 09:00",
-    description: "سماعات داخل علبة بيضاء",
-    status: "held",
-    current: "كلية الحاسب",
-    updated: "2026-12-10 10:00"
-}, "student1");
+openDetails().catch(error => FindMeAPI.showError(error));
