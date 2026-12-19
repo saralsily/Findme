@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe | مراجعة الطلبات</title>
+
+<link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../css/reports.css">
+</head>
+
+<body>
+
+ <header class="site-header">
+    <span class="logo" dir="ltr">
+        <b class="logo-mark">⌕</b>
+        Find<span class="logo-accent">Me</span>
+    </span>
+</header>
+
+    <section class="wrap">
+        <section class="card">
+
+            <h1>مراجعة طلبات الاستلام</h1>
+
+            <h2 id="itemTitle"></h2>
+
+            <p>سؤال التحقق:
+                <span id="question"></span>
+            </p>
+
+            <section id="requestsList"></section>
+
+            <section id="pickupSection" class="form" hidden>
+
+                <h2>تحديد موعد الاستلام</h2>
+
+                <form id="pickupForm" method="post">
+
+                    <label for="place">مكان الاستلام</label>
+                    <input type="text" id="place"
+                           name="place" required>
+
+                    <label for="time">تاريخ ووقت الاستلام</label>
+                    <input type="datetime-local" id="time"
+                           name="time" required>
+
+                    <button type="submit" class="primary">
+                        تأكيد الموافقة
+                    </button>
+
+                    <button type="button" id="cancelPickup">
+                        إلغاء
+                    </button>
+
+                </form>
+
+            </section>
+
+            <p id="msg" role="status"></p>
+
+            <a href="item-details.html">العودة لتفاصيل الغرض</a>
+
+        </section>
+    </section>
+
+    <script src="../js/claims.js"></script>
+
+</body>
+</html>

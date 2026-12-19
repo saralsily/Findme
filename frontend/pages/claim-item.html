@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe | طلب استلام الغرض</title>
+
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../css/reports.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <span class="logo" dir="ltr">
+        <b class="logo-mark">⌕</b>
+        Find<span class="logo-accent">Me</span>
+    </span>
+</header>
+
+    <section class="wrap">
+        <section class="card form">
+
+            <h1>طلب استلام الغرض</h1>
+
+            <h2 id="itemTitle"></h2>
+
+            <p class="muted">
+                أجيبي عن سؤال التحقق لإثبات ملكيتك للغرض.
+            </p>
+
+            <form id="claimForm" method="post">
+
+                <label for="answer" id="question"></label>
+
+                <textarea id="answer" name="answer"
+                          rows="4" required></textarea>
+
+                <button type="submit" class="button button-primary">
+                    إرسال الطلب
+                </button>
+
+            </form>
+
+            <p id="msg" role="status"></p>
+
+            <a href="item-details.html">العودة لتفاصيل الغرض</a>
+
+        </section>
+    </section>
+
+    <script src="../js/claims.js"></script>
+
+</body>
+</html>

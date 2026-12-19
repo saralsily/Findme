@@ -41,9 +41,9 @@ class FindMeApp {
      * Update these filenames together when joining both parts.
      */
     this.pages = {
-      lostReport: "report-lost.html",
-      foundReport: "report-found.html",
-      reportDetails: "report-details.html",
+      lostReport: "/pages/report-lost.html",
+      foundReport: "/pages/report-found.html",
+      reportDetails: "/pages/item-details.html",
       chat: "chat.html"
     };
 

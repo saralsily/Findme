@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe | تفاصيل الغرض</title>
+
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../css/reports.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <span class="logo" dir="ltr">
+        <b class="logo-mark">⌕</b>
+        Find<span class="logo-accent">Me</span>
+    </span>
+</header>
+
+    <section class="wrap">
+
+        <section class="card">
+
+            <h1>تفاصيل الغرض</h1>
+
+            <img id="itemPhoto" alt="صورة الغرض" hidden>
+
+            <h2 id="itemTitle"></h2>
+
+            <p>نوع البلاغ: <span id="itemKind"></span></p>
+
+            <p>نوع الغرض: <span id="itemCategory"></span></p>
+
+            <p>الموقع: <span id="itemLocation"></span></p>
+
+            <p>التاريخ والوقت: <span id="itemAt"></span></p>
+
+            <p>الوصف: <span id="itemDescription"></span></p>
+
+            <section id="custodyDetails" hidden>
+
+                <h2>مكان الغرض الحالي</h2>
+
+                <p>الحالة: <span id="itemStatus"></span></p>
+
+                <p>الموقع الحالي: <span id="itemCurrent"></span></p>
+
+                <p>آخر تحديث: <span id="itemUpdated"></span></p>
+
+            </section>
+
+            <button id="updateBtn" class="button button-primary" hidden>
+                تحديث موقع الغرض
+            </button>
+            <section id="updateSection" class="form" hidden>
+
+    <h2>تحديث موقع الغرض</h2>
+
+    <form id="updateForm" method="post">
+
+        <label for="newStatus">حالة الغرض</label>
+        <select id="newStatus" name="status" required>
+            <option value="held">مع الطالبة</option>
+            <option value="security">عند الأمن</option>
+            <option value="left">آخر مشاهدة</option>
+        </select>
+
+        <label for="newCurrent">الموقع الحالي</label>
+        <input type="text" id="newCurrent"
+               name="current" required>
+
+        <label for="newUpdated">تاريخ ووقت التحديث</label>
+        <input type="datetime-local" id="newUpdated"
+               name="updated" required>
+
+        <div id="updateVerify" hidden>
+            <label for="newQuestion">سؤال التحقق</label>
+            <input type="text" id="newQuestion"
+                   name="question">
+        </div>
+
+        <button type="submit" class="button button-primary">
+            حفظ التحديث
+        </button>
+
+        <button type="button" id="cancelBtn">
+            إلغاء
+        </button>
+
+    </form>
+
+</section>
+
+            <button id="claimBtn" class="button button-primary" hidden>
+                طلب استلام الغرض
+            </button>
+
+            <p id="msg" role="status"></p>
+
+        </section>
+
+    </section>
+
+    <script src="../js/item-details.js"></script>
+
+</body>
+</html>

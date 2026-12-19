@@ -1,0 +1,59 @@
+.wrap {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.form label {
+    margin-top: 15px;
+}
+
+.form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form button {
+    margin-top: 20px;
+}
+
+#msg {
+    color: var(--accent);
+    margin-top: 15px;
+}
+
+#requestsList .card {
+    margin-bottom: 15px;
+}
+
+#itemPhoto {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+#updateSection,
+#pickupSection {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: var(--surface);
+    border-radius: 12px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+#requestsList button {
+    margin-left: 10px;
+}
+
+input[type="file"]::file-selector-button {
+    background-color: #dfe9c9;
+    color: #44303e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-left: 10px;
+    font-family: inherit;
+    cursor: pointer;
+}
